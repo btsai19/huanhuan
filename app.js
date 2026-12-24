@@ -38,6 +38,7 @@
   function applySettings() {
     document.documentElement.style.fontSize = SIZES[set.size] + 'px';
     document.body.dataset.style = set.style;
+    document.body.classList.toggle('elder', !!set.simple);
     $('meta[name=theme-color]').content = BG[set.style];
     document.documentElement.lang = set.lang === 'zh' ? 'zh-Hant' : 'en';
   }
@@ -459,7 +460,8 @@
       <div class="breath"><div class="ring"><i id="halo"></i><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="52"/><circle class="fg" id="fg" cx="56" cy="56" r="52"/></svg><b id="count"></b></div><div class="breath-word" id="word" aria-live="polite"></div></div>
       <p>${T(x.tip)}</p>
       <p class="small sub">${T(UI.stopHint)}</p>
-      <div class="row" style="margin-top:auto"><button class="ghost" data-act="quit">${T(UI.quit)}</button><button class="primary" id="pause" data-act="pause">${T(run.paused ? UI.resume : UI.pause)}</button><button class="ghost" data-act="next">${T(UI.skip)}</button></div></div>`;
+      ${set.simple ? `<button class="primary stopbig" data-act="quit">${T(E.S.stop)}</button>`
+        : `<div class="row" style="margin-top:auto"><button class="ghost" data-act="quit">${T(UI.quit)}</button><button class="primary" id="pause" data-act="pause">${T(run.paused ? UI.resume : UI.pause)}</button><button class="ghost" data-act="next">${T(UI.skip)}</button></div>`}</div>`;
     if (stage) {
       const el = $('#figbox');
       stage.attach(el);
@@ -538,7 +540,7 @@
     Store.save();
     const worse = result === 'worse';
     $('#player').innerHTML = `<div class="stage result"><h1>${T(worse ? UI.worseTitle : UI[result])}</h1>
-      <p>${T(worse ? UI.worseBody : UI.saved)}</p>${before ? `<p class="score">${before} → <b>${after}</b></p>` : ''}${worse ? '' : E.plantCard() + (first ? `<p class="sub">${T(E.S.grew)}</p>` : '')}<button class="primary" data-act="quit">${T(UI.ok)}</button></div>`;
+      <p>${T(worse ? UI.worseBody : UI.saved)}</p>${before ? `<p class="score">${before} → <b>${after}</b></p>` : ''}${worse || set.simple ? '' : E.plantCard() + (first ? `<p class="sub">${T(E.S.grew)}</p>` : '')}<button class="primary" data-act="quit">${T(UI.ok)}</button></div>`;
   }
   function endRun() {
     if (run) cancelAnimationFrame(run.raf);
@@ -621,8 +623,9 @@
       cancelAnimationFrame(splashRaf); splashTimers.forEach(clearTimeout);
       el.classList.add('out');
       shown = ''; render(); // 把 3D 畫布交還給目前分頁
-      const look = () => { if (!set.chosen) { set.chosen = true; Store.save(); setTimeout(openLook, 500); } };
-      if (window.Install.shouldShow()) window.Install.open(set.lang, look); else look();
+      const look = () => { if (!set.chosen) { set.chosen = true; Store.save(); if (!set.simple) setTimeout(openLook, 500); } };
+      const next = () => { if (window.Install.shouldShow()) window.Install.open(set.lang, look); else look(); };
+      if (set.age) next(); else if (!$('#age')) E.askAge(next);
       splashTimers = [setTimeout(() => { el.hidden = true; }, 450)];
     };
     if (!long) {

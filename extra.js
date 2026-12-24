@@ -35,9 +35,13 @@ window.Extra = function (A) {
       [t('小腿、腳踝、腳趾，一個一個放掉。', 'Calves, ankles, toes. Let each one go.'), ['calfL', 'calfR', 'shinfL', 'shinfR']],
       [t('整個身體都很放鬆。停在這裡，慢慢呼吸。', 'Your whole body is at ease. Rest here and breathe.'), ['chestL', 'chestR', 'abdomen', 'thighL', 'thighR', 'deltL', 'deltR']]
     ],
+    ageQ: t('請問你幾歲？', 'How old are you?'), ageSub: t('幫你選最適合的畫面', 'We’ll pick the right layout for you'),
+    ages: [['u40', t('40 歲以下', 'Under 40')], ['mid', t('40–64 歲', '40–64')], ['senior', t('65 歲以上', '65 or older')]],
+    elderT: t('幫你換成大字簡單版', 'Switching to the big, simple version'), elderB: t('字很大、按鈕很少，會唸給你聽', 'Large text, few buttons, read aloud'), elderOk: t('好', 'OK'), elderNo: t('我要一般版', 'Use the normal version'),
+    readMe: t('唸給我聽', 'Read aloud'), ageRow: t('年齡', 'Age'), stop: t('停止', 'Stop'), family: t('家人幫忙：改回一般版', 'Family: switch to normal version'), familySure: t('再按一次就改回一般版', 'Tap again to switch'),
     simple: t('簡單模式', 'Simple mode'), simpleSub: t('大按鈕，唸給你聽', 'Big buttons, read aloud'), leave: t('回到一般模式', 'Leave simple mode'),
     voice: t('語音唸步驟', 'Read steps aloud'), hi: t('哪裡不舒服？', 'What feels sore?'),
-    big: [['neck', t('脖子', 'Neck'), ['neck_side', 'chin_tuck']], ['shoulder', t('肩膀', 'Shoulders'), ['shoulder_roll', 'shoulder_cross']], ['upperback', t('背', 'Back'), ['upper_reach', 'shoulder_roll']],
+    big: [['neck', t('脖子', 'Neck'), ['neck_side', 'chin_tuck']], ['shoulder', t('肩膀和背', 'Shoulders & back'), ['shoulder_roll', 'shoulder_cross', 'upper_reach']],
       ['lowerback', t('腰', 'Waist'), ['side_bend', 'back_ext']], ['calf', t('腿和腳', 'Legs & feet'), ['ankle', 'calf']]]
   };
   const day = ts => new Date(ts).toDateString();
@@ -225,7 +229,7 @@ window.Extra = function (A) {
     const first = !db.history.some(h => day(h.t) === new Date().toDateString());
     db.history.push({ t: Date.now(), part: null, ids: [], name: T(S.modes[zen.mode][0]), result: 'relax' }); Store.save();
     zenCleanup(); zen = null; A.play('done');
-    $('#zen').innerHTML = `<div class="stage result"><h1>${T(S.finished)}</h1>${plantCard()}${first ? `<p>${T(S.grew)}</p>` : ''}<button class="primary" data-z="close">${T(S.ok)}</button></div>`;
+    $('#zen').innerHTML = `<div class="stage result"><h1>${T(S.finished)}</h1>${set.simple ? '' : plantCard() + (first ? `<p>${T(S.grew)}</p>` : '')}<button class="primary" data-z="close">${T(S.ok)}</button></div>`;
   }
   function closeZen() {
     if (zen) { zenCleanup(); zen = null; }
@@ -234,22 +238,51 @@ window.Extra = function (A) {
 
   /* ---------- 簡單模式 ---------- */
   function viewSimple() {
-    return `${A.brandHTML()}<h1>${T(S.hi)}</h1>
-      <div class="biggrid">${S.big.map((b, i) => `<button class="card bigbtn" data-big="${i}" style="--n:${i}">${A.thumb(b[2][0])}<h2>${T(b[1])}</h2></button>`).join('')}
-      <button class="card bigbtn" data-bigrelax style="--n:5"><svg viewBox="0 0 48 48" aria-hidden="true">${ICONS.breath}</svg><h2>${T(S.relax)}</h2></button></div>
-      <p class="safety">${T(UI.safety)}</p><button class="ghost" data-simple="0">${T(S.leave)}</button>`;
+    return `<h1>${T(S.hi)}</h1>
+      <div class="bigrows">${S.big.map((b, i) => `<button class="card bigrow" data-big="${i}" style="--n:${i}">${A.thumb(b[2][0])}<h2>${T(b[1])}</h2></button>`).join('')}
+      <button class="card bigrow" data-bigrelax style="--n:4"><svg viewBox="0 0 48 48" aria-hidden="true">${ICONS.breath}</svg><h2>${T(S.relax)}</h2></button></div>
+      <p class="safety">${T(UI.safety)}</p><button class="ghost family" data-leave>${T(S.family)}</button>`;
+  }
+
+  /* ---------- 問年齡：65 歲以上換成簡單版 ---------- */
+  function askAge(done) {
+    let box = $('#age');
+    if (box) box.remove();
+    box = document.createElement('div');
+    box.id = 'age'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    document.body.appendChild(box);
+    const read = text => { const was = set.voice; set.voice = true; say(text); set.voice = was; };
+    const end = () => { hush(); box.remove(); if (done) done(); };
+    let text = `${T(S.ageQ)}${S.ages.map(a => T(a[1])).join('、')}`;
+    const page = (title, sub, buttons) => `<div class="agein"><img src="apple-touch-icon.png" alt=""><h1>${title}</h1><p>${sub}</p>${buttons}<button class="hear" data-hear>🔊 ${T(S.readMe)}</button></div>`;
+    box.innerHTML = page(T(S.ageQ), T(S.ageSub), S.ages.map(([k, l]) => `<button class="agebtn" data-age="${k}">${T(l)}</button>`).join(''));
+    box.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.hear !== undefined) read(text);
+      else if (b.dataset.age) {
+        set.age = b.dataset.age; Store.save();
+        if (set.age !== 'senior') { if (set.simple) setSimple(false); end(); return; }
+        setSimple(true);
+        text = `${T(S.elderT)}。${T(S.elderB)}`;
+        box.innerHTML = page(T(S.elderT), T(S.elderB), `<button class="agebtn main" data-ok>${T(S.elderOk)}</button><button class="agebtn" data-no>${T(S.elderNo)}</button>`);
+        say(text);
+      } else if (b.dataset.ok !== undefined) end();
+      else if (b.dataset.no !== undefined) { setSimple(false); end(); }
+    };
   }
   function setSimple(on) {
+    if (!!set.simple === on) return;
     set.simple = on;
-    if (on) { set.sizeBefore = set.size; set.size = Math.max(set.size, 3); set.voiceBefore = set.voice; set.voice = true; }
+    if (on) { set.sizeBefore = set.size; set.size = 4; set.voiceBefore = set.voice; set.voice = true; }
     else { if (set.sizeBefore !== undefined) set.size = set.sizeBefore; set.voice = !!set.voiceBefore; }
     Store.save(); A.goHome();
   }
-  const settingsHTML = () => `<button class="card" data-simple="1"><span class="grow"><h3>${T(S.simple)}</h3><span class="small sub">${T(S.simpleSub)}</span></span><em class="go" aria-hidden="true">›</em></button>
+  const settingsHTML = () => `<button class="card" data-ageask><span class="grow"><h3>${T(S.ageRow)}</h3><span class="small sub">${set.age ? T(S.ages.find(a => a[0] === set.age)[1]) : ''}</span></span><em class="go" aria-hidden="true">›</em></button>
+    <button class="card" data-simple="1"><span class="grow"><h3>${T(S.simple)}</h3><span class="small sub">${T(S.simpleSub)}</span></span><em class="go" aria-hidden="true">›</em></button>
     <button class="toggle" data-toggle="voice" aria-pressed="${!!set.voice}"><span>${T(S.voice)}</span><em aria-hidden="true"></em></button>`;
 
   document.addEventListener('click', e => {
-    const el = e.target.closest('[data-mode],[data-len],[data-amb],[data-begin],[data-z],[data-combo],[data-edit],[data-big],[data-bigrelax],[data-simple]');
+    const el = e.target.closest('[data-mode],[data-len],[data-amb],[data-begin],[data-z],[data-combo],[data-edit],[data-big],[data-bigrelax],[data-simple],[data-ageask],[data-leave]');
     if (!el || el.disabled) return;
     const d = el.dataset, p = prefs();
     if (d.mode || d.len || d.amb) {
@@ -265,8 +298,10 @@ window.Extra = function (A) {
     else if (d.big !== undefined) { const b = S.big[+d.big]; A.startRun(A.steps(b[2]), b[2], b[0], T(b[1])); }
     else if (d.bigrelax !== undefined) beginRelax('breath', 3);
     else if (d.simple !== undefined) setSimple(d.simple === '1');
+    else if (d.ageask !== undefined) askAge(() => A.render());
+    else if (d.leave !== undefined) { if (el.dataset.sure) setSimple(false); else { el.dataset.sure = 1; el.textContent = T(S.familySure); } }
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && zen && !zen.paused) document.querySelector('[data-z=pause]').click(); });
 
-  return { S, say, hush, scale, plantCard, plantSVG, trendCard, stats, combosHTML, editCombo, viewRelax, viewSimple, settingsHTML, stopAmbient, isZen: () => !!zen };
+  return { S, say, hush, scale, plantCard, plantSVG, trendCard, stats, combosHTML, editCombo, viewRelax, viewSimple, askAge, settingsHTML, stopAmbient, isZen: () => !!zen };
 };

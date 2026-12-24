@@ -302,3 +302,21 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .a2-sub{flex:1;background:var(--card);box-shadow:var(--shadow)}
 .a2-main:active,.a2-sub:active,.a2-voice:active{transform:translateY(3px) scale(.96)}
 @media (max-height:700px){.a2-stage{zoom:.82}.a2-say{min-height:88px}}
+
+/* ---- 年齡與超簡單模式 ---- */
+#age{position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;animation:fade .3s}
+.agein{min-height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+.agein img{width:96px;border-radius:22px;align-self:center}
+.agein h1{font-size:2rem;text-wrap:balance}.agein p{color:var(--sub);font-size:1.15rem}
+.agebtn{flex:none;min-height:80px;border-radius:26px;background:var(--card);box-shadow:var(--shadow);font-size:1.6rem;font-weight:900}
+.agebtn.main{background:var(--main);color:var(--on);box-shadow:var(--main-shadow)}
+.agebtn:active{transform:scale(.96)}
+.hear{align-self:center;min-height:48px;padding:0 20px;font-weight:800;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+.bigrows{display:flex;flex-direction:column;gap:14px;flex:none}
+.bigrow{display:flex;align-items:center;gap:18px;min-height:112px;padding:10px 20px;text-align:left}
+.bigrow .thumb{width:80px;height:90px}.bigrow svg{width:80px;height:80px;flex:none;fill:none;stroke:var(--accent);stroke-width:2.5}
+.bigrow h2{font-size:1.7rem;margin:0}
+.family{font-size:.8rem;margin-top:28px;opacity:.75}
+.stopbig{margin-top:auto;min-height:76px;font-size:1.5rem;flex:none;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:3}
+body.elder #player .figbox{height:36vh;min-height:200px}
+body.elder .result button{min-height:76px;font-size:1.4rem}
