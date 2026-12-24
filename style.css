@@ -231,3 +231,69 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .bigbtn{flex-direction:column;justify-content:center;gap:6px;min-height:170px;padding:14px 8px;text-align:center}
 .bigbtn .thumb{width:100px;height:112px}.bigbtn svg{width:100px;height:112px;fill:none;stroke:var(--accent);stroke-width:2.5}
 .bigbtn h2{font-size:1.45rem}
+
+/* ---- 加入主畫面教學 ---- */
+#a2hs{position:fixed;inset:0;z-index:80;background:var(--bg);overflow:auto;animation:fade .3s}
+.a2-in{min-height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:10px;text-align:center;padding:calc(14px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom))}
+.a2-intro{justify-content:center}
+.a2-intro p{font-size:1.1rem;color:var(--sub)}
+.a2-hero img{width:148px;height:148px;border-radius:34px;box-shadow:0 18px 34px -14px rgba(150,70,30,.55);animation:a2float 2.8s ease-in-out infinite}
+@keyframes a2float{50%{transform:translateY(-12px) rotate(-3deg)}}
+.a2-top{display:flex;justify-content:space-between;align-items:center}
+.a2-voice{min-height:44px;padding:0 16px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);font-weight:800}
+.a2-voice[aria-pressed=true]{background:var(--main);color:var(--on)}
+.a2-link{min-height:44px;padding:0 10px;color:var(--sub);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.a2-dots{display:flex;gap:6px;justify-content:center;min-height:6px}
+.a2-dots i{width:26px;height:6px;border-radius:9px;background:var(--track);transition:background .3s}.a2-dots i.on{background:var(--accent)}
+.a2-say{min-height:104px;animation:rise .45s cubic-bezier(.3,1.4,.5,1)}
+.a2-say small{color:var(--accent);font-weight:900;letter-spacing:.2em}
+.a2-say h2{font-size:1.5rem;text-wrap:balance}.a2-say p{color:var(--sub);font-size:.95rem}
+.a2-stage{flex:1;display:flex;justify-content:center;align-items:center}
+.a2-phone{position:relative;width:250px;height:390px;flex:none;border:9px solid #3a2a26;border-radius:38px;background:#3a2a26;box-shadow:0 22px 34px -18px rgba(80,40,20,.55);font-size:14px;text-align:left;color:#222}
+.a2-screen{position:absolute;inset:0;border-radius:29px;overflow:hidden;background:#fff}
+.a2-phone svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.a2-page{position:absolute;inset:0;background:#fff1e4;display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:80px}
+.a2-page img{width:70px;border-radius:18px}
+.a2-page i{width:130px;height:10px;border-radius:9px;background:#e8cdb8}.a2-page i.s{width:90px}
+.a2-page b{width:160px;height:40px;border-radius:99px;background:#ff7350}
+.a2-bar{position:absolute;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:space-around;gap:8px;padding:0 10px;background:#f2f2f4;font-size:22px;color:#0a6cff;z-index:1}
+.a2-bar.bot{bottom:0}.a2-bar.top{top:0}
+.a2-url{flex:1;font-size:12px;color:#333;background:#fff;border-radius:99px;padding:8px 10px;text-align:center}
+.a2-btn{display:grid;place-content:center;width:38px;height:38px;border-radius:50%;background:#fff;flex:none}
+.a2-pop,.a2-sheet,.a2-dialog,.a2-ask{position:absolute;z-index:2;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.3,1.2,.5,1),opacity .3s}
+.a2-pop{right:10px;bottom:64px;width:180px;border-radius:16px;overflow:hidden;transform-origin:100% 100%}
+.a2-pop.top{top:54px;bottom:auto;transform-origin:100% 0}
+.a2-pop.after{transform:scale(.3);opacity:0}.tapped .a2-pop.after{transform:none;opacity:1}
+.a2-row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-bottom:1px solid #eee;background:#fff;white-space:nowrap}
+.a2-sheet{left:0;right:0;bottom:0;border-radius:20px 20px 0 0;padding:8px 10px 18px}
+.a2-sheet em{display:block;width:40px;height:5px;border-radius:9px;background:#ccc;margin:0 auto 8px}
+.a2-sheet.after{transform:translateY(105%)}.tapped .a2-sheet.after{transform:none}
+.a2-sheet.scroll{transform:translateY(86px)}.scrolled .a2-sheet.scroll{transform:none;transition-duration:.7s}
+.a2-dialog{inset:30px 0 0;border-radius:20px 20px 0 0;padding:12px}
+.a2-ask{left:16px;right:16px;bottom:90px;border-radius:20px;padding:16px}
+.a2-head{display:flex;justify-content:space-between;align-items:center;color:#0a6cff}
+.a2-head b{padding:8px 18px;border-radius:99px;background:#0a6cff;color:#fff}
+.a2-app{display:flex;align-items:center;gap:12px;margin:20px 0;font-size:18px}.a2-app img{width:56px;border-radius:14px}
+.tg.hit{background:#ffd9cc!important;box-shadow:0 0 0 3px #ff5a3c;color:#c22d10}
+.a2-head b.tg.hit{color:#c22d10}
+.tg{animation:a2glow 1s ease-in-out infinite alternate}
+@keyframes a2glow{from{box-shadow:0 0 0 2px rgba(255,90,60,.35)}to{box-shadow:0 0 0 5px rgba(255,90,60,.8)}}
+.a2-finger{position:absolute;left:0;top:0;z-index:4;width:44px;pointer-events:none}
+.a2-finger.move{transition:transform .9s cubic-bezier(.4,0,.2,1)}
+.a2-finger svg{width:44px;height:56px;fill:#ffd2b3;stroke:#7a3f2a;stroke-width:3.5;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3));transform-origin:30% 0;transition:transform .18s}
+.a2-finger.tap svg{transform:scale(.82)}
+.a2-finger>i{position:absolute;left:-8px;top:-18px;width:44px;height:44px;border-radius:50%;border:4px solid #ff5a3c;opacity:0}
+.a2-finger.tap>i{animation:a2tap .7s ease-out}
+@keyframes a2tap{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+.a2-home{position:absolute;inset:0;background:linear-gradient(160deg,#ffb89a,#8c7bb5);display:grid;grid-template-columns:repeat(3,56px);grid-auto-rows:72px;gap:14px;justify-content:center;padding-top:44px}
+.a2-home>i{height:56px;border-radius:14px;background:rgba(255,255,255,.45)}
+.a2-new{text-align:center;color:#fff;font-weight:800;animation:a2pop .9s .3s cubic-bezier(.3,1.7,.5,1) backwards}
+.a2-new img{width:56px;border-radius:14px;box-shadow:0 0 0 4px #fff,0 8px 18px rgba(0,0,0,.35)}
+@keyframes a2pop{from{transform:scale(0) rotate(-25deg)}}
+.a2-foot{display:flex;flex-direction:column;gap:10px;align-items:stretch;margin-top:8px}
+.a2-row2{display:flex;gap:10px}
+.a2-main,.a2-sub{min-height:60px;border-radius:99px;font-size:1.2rem;font-weight:900}
+.a2-main{flex:2;background:var(--main);color:var(--on);box-shadow:var(--main-shadow)}
+.a2-sub{flex:1;background:var(--card);box-shadow:var(--shadow)}
+.a2-main:active,.a2-sub:active,.a2-voice:active{transform:translateY(3px) scale(.96)}
+@media (max-height:700px){.a2-stage{zoom:.82}.a2-say{min-height:88px}}

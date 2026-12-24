@@ -549,6 +549,7 @@
       ${sizeHTML()}
       <div class="setting"><h3>${T(UI.lang)}</h3>${segHTML(v => `data-set="lang" data-val="${v}"`, [['zh', '繁體中文'], ['en', 'English']], set.lang)}</div>
       ${tog('sound')}${tog('vib')}
+      ${window.Install.standalone() ? '' : `<button class="ghost" data-act="a2hs">${T(UI.a2hs)}</button>`}
       <button class="ghost" data-act="replay">${T(UI.replay)}</button>
       <button class="ghost" data-act="clear">${T(clearArmed ? UI.confirmClear : UI.clear)}</button>
       <p class="safety">${T(UI.disclaimer)}<br>${T(UI.safety)}</p>`;
@@ -590,7 +591,8 @@
       cancelAnimationFrame(splashRaf); splashTimers.forEach(clearTimeout);
       el.classList.add('out');
       shown = ''; render(); // 把 3D 畫布交還給目前分頁
-      if (!set.chosen) { set.chosen = true; Store.save(); setTimeout(openLook, 500); }
+      const look = () => { if (!set.chosen) { set.chosen = true; Store.save(); setTimeout(openLook, 500); } };
+      if (window.Install.shouldShow()) window.Install.open(set.lang, look); else look();
       splashTimers = [setTimeout(() => { el.hidden = true; }, 450)];
     };
     if (!long) {
@@ -660,6 +662,7 @@
     else if (d.act === 'pause') { run.paused = !run.paused; el.textContent = T(run.paused ? UI.resume : UI.pause); if (run.paused) { E.hush(); E.stopAmbient(); } }
     else if (d.act === 'next') advance();
     else if (d.act === 'replay') splash(true);
+    else if (d.act === 'a2hs') window.Install.open(set.lang);
     else if (d.act === 'clear') {
       if (clearArmed) { db.history = []; db.scores = {}; db.paused = {}; db.days = []; Store.save(); }
       clearArmed = !clearArmed; render();

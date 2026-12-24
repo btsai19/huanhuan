@@ -194,7 +194,7 @@
     recent:t('最近做過','Recent'), times:t('次','×'),
     lang:t('語言','Language'), drag:t('左右滑動可以轉身看','Drag sideways to rotate'),
     big:t('特大字','Larger text'), sound:t('提示音','Sounds'), vib:t('震動（iPhone 網頁版不支援）','Vibration (not on iPhone web)'),
-    replay:t('重播開場動畫','Replay opening animation'), clear:t('清除所有紀錄','Clear all history'), confirmClear:t('再按一次確認清除','Tap again to clear'),
+    a2hs:t('教我加到手機桌面','How to add to home screen'), replay:t('重播開場動畫','Replay opening animation'), clear:t('清除所有紀錄','Clear all history'), confirmClear:t('再按一次確認清除','Tap again to clear'),
     youPicked:t('你選了','You picked'), see:t('看動作','See moves'), working:t('正在舒緩','Easing '), paused:t('今天先休息','Resting today'),
     look:t('我的造型','My look'), lookShort:t('造型','Look'), lookSub:t('風格和人物隨時都能換','You can change these anytime'),
     styleTitle:t('風格','Style'), genderTitle:t('人物','Figure'), s_clay:t('黏土公仔','Soft clay'), s_glow:t('光感人體','Glass glow'), s_toon:t('插畫貼紙','Sticker'),
