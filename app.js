@@ -243,9 +243,39 @@
   function openSheet(html, label) {
     const sheet = $('#sheet');
     sheet.className = sheet.hidden ? 'in' : '';
-    sheet.innerHTML = `<div class="panel" role="dialog" aria-modal="true" aria-label="${label}"><div class="grab"></div>${html}</div>`;
+    sheet.innerHTML = `<div class="panel" role="dialog" aria-modal="true" aria-label="${label}"><div class="shead"><div class="grab"></div><button class="x" data-act="close" aria-label="${T(UI.close)}">✕</button></div>${html}</div>`;
     sheet.hidden = false;
   }
+  /* 往下滑就能關掉：內容捲在最上面，或按住頂部橫槓時 */
+  (() => {
+    const sheet = $('#sheet');
+    let panel = null, y0 = 0, x0 = 0, t0 = 0, dy = 0, on = false;
+    sheet.addEventListener('touchstart', e => {
+      panel = e.target.closest('.panel'); on = false; dy = 0;
+      if (!panel || e.touches.length > 1 || (panel.scrollTop > 0 && !e.target.closest('.shead'))) { panel = null; return; }
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now();
+    }, { passive: true });
+    sheet.addEventListener('touchmove', e => {
+      if (!panel) return;
+      const y = e.touches[0].clientY - y0, x = e.touches[0].clientX - x0;
+      if (!on) {
+        if (Math.abs(y) < 8 && Math.abs(x) < 8) return;
+        if (y <= 0 || Math.abs(x) > y) { panel = null; return; }
+        on = true; sheet.className = ''; panel.style.transition = 'none';
+      }
+      e.preventDefault();
+      dy = Math.max(0, y); panel.style.transform = `translateY(${dy}px)`;
+    }, { passive: false });
+    const end = e => {
+      if (panel && on) {
+        if (e.type === 'touchend' && (dy > 110 || (dy > 40 && dy / (Date.now() - t0) > .5))) closeSheet();
+        else { panel.style.transition = 'transform .3s cubic-bezier(.3,1.3,.5,1)'; panel.style.transform = ''; }
+      }
+      panel = null;
+    };
+    sheet.addEventListener('touchend', end);
+    sheet.addEventListener('touchcancel', end);
+  })();
   function closeSheet(then) {
     const sheet = $('#sheet');
     if (sheet.hidden) return;
